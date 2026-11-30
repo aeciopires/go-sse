@@ -8,12 +8,14 @@
 VERSION := 2.0.0
 
 APP_NAME        := go-sse
+## Docker Hub account (or registry namespace) of the image
 DOCKER_REPO     ?= aeciopires
 IMAGE           := $(DOCKER_REPO)/$(APP_NAME)
 BIN_FILE        := bin/$(APP_NAME)
 COVERAGE_FILE   := coverage.out
 COVERAGE_MIN    := 90
 TRIVY_VERSION   := 0.76.2
+## Severities that make scan fail
 TRIVY_SEVERITY  ?= HIGH,CRITICAL
 LDFLAGS         := -s -w -X main.version=$(VERSION)
 
@@ -30,10 +32,27 @@ COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compos
 .PHONY: help check-deps install-deps deps update-deps fmt vet lint test coverage-html build run clean \
         image-build scan image up down logs recreate compose-up compose-down compose-logs dashboard
 
-help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
+##@ General
 
-#--------------------------- Dependencies
+# Self-documented help. To show a new target in the help, add a comment
+# starting with "##" on the line of the target ("target: ## Description").
+# "##@ Name" starts a new section. Variables that can be overridden from the
+# command line are documented with a "## Description" line just above the
+# "VAR ?= value" line (a comment on the same line would add spaces to the
+# value). Plain explanations use a single "#".
+help: ## Show this help
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); next } \
+		/^[a-zA-Z0-9_.-]+:.*## / { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk '/^## / { desc = substr($$0, 4); next } \
+		/^[A-Z_][A-Z0-9_]* *[?]=/ && desc != "" { n = split($$0, kv, / *[?]= */); def = (n > 1 && kv[2] != "") ? kv[2] : "empty"; \
+			if (def ~ /[$$][(](shell|if) /) def = "computed, see the Makefile"; \
+			if (!found++) printf "\n\033[1mVariables (override with make TARGET VAR=value)\033[0m\n"; \
+			printf "  \033[36m%-16s\033[0m %s (default: %s)\n", kv[1], desc, def } \
+		{ desc = "" }' $(MAKEFILE_LIST)
+	@printf "\nUsage: make \033[36mTARGET\033[0m [VAR=value]\n"
+
+##@ Dependencies
 
 check-deps: ## Check that all required software is installed
 	@../scripts/check-deps.sh
@@ -48,7 +67,7 @@ update-deps: ## Update Go dependencies to their latest versions
 	go get -u ./...
 	go mod tidy
 
-#--------------------------- Quality
+##@ Quality
 
 fmt: ## Format Go code
 	gofmt -s -w .
@@ -69,7 +88,7 @@ test: ## Run unit tests with race detector and enforce coverage >= COVERAGE_MIN%
 coverage-html: test ## Open the HTML coverage report
 	go tool cover -html=$(COVERAGE_FILE)
 
-#--------------------------- Build and run locally
+##@ Build and run locally
 
 build: ## Build the binary into bin/
 	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" -o $(BIN_FILE) .
@@ -80,7 +99,7 @@ run: build ## Build and run the binary (LOG_LEVEL=DEBUG make run)
 clean: ## Remove build and coverage artifacts
 	rm -f $(BIN_FILE) $(COVERAGE_FILE)
 
-#--------------------------- Docker image
+##@ Docker image
 
 image-build: ## Build the Docker image for the local platform
 	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) .
@@ -106,7 +125,7 @@ image: ## Build multi-platform images, push to Docker Hub and scan with Trivy
 	  -t "$${DOCKER_HUB_ACCOUNT}/$(APP_NAME):latest" .; \
 	$(MAKE) scan DOCKER_REPO="$${DOCKER_HUB_ACCOUNT}"
 
-#--------------------------- Single container
+##@ Single container
 
 up: ## Run the image in a single container (no observability stack)
 	docker run -d -p 8080:8080 --rm --name $(APP_NAME) $(IMAGE):$(VERSION)
@@ -122,7 +141,7 @@ recreate: ## Recreate the single container
 	-$(MAKE) down
 	$(MAKE) up
 
-#--------------------------- Observability stack
+##@ Observability stack
 
 compose-up: ## Start go-sse + Prometheus, Loki, Tempo, Jaeger, OTel Collector, Grafana
 	$(COMPOSE) up -d --build

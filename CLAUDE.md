@@ -90,3 +90,5 @@ Templates: `deployment.yaml` (env from values: `logLevel`, `sse.eventInterval`, 
 ## Contribution workflow
 
 `CONTRIBUTING.md` documents a fork/upstream-remote/feature-branch/PR workflow (no direct pushes to `main`). `REQUIREMENTS.md` covers tool setup via `mise` and Docker installation.
+
+**Makefile help:** `make help` (the default goal) of every Makefile (root, `app/` and `helm-chart/`) is self-documented: it lists the targets by section and the overridable variables, read from the `## Description` comments. Put `## Description` on the line of a new target (`##@ Name` starts a section) and on the line above a new overridable `VAR ?= value` (on the same line the comment adds spaces to the value); plain explanations use a single `#`.

@@ -4,7 +4,9 @@
 HELM_VERSION    := 4.3.2
 HELM_IMAGE      := alpine/helm:$(HELM_VERSION)
 HELM_DOCS_IMAGE := jnorwood/helm-docs:v1.14.2
+## Release name used by template, dry-run, install and uninstall
 RELEASE         ?= go-sse
+## Namespace used by template, dry-run, install and uninstall
 NAMESPACE       ?= go-sse
 
 SHELL := /bin/bash
@@ -13,8 +15,25 @@ SHELL := /bin/bash
 
 .PHONY: help check-deps install-deps check-helm helm lint template dry-run install uninstall package gen-docs sync-dashboard
 
+##@ General
+
+# Self-documented help. To show a new target in the help, add a comment
+# starting with "##" on the line of the target ("target: ## Description").
+# "##@ Name" starts a new section. Variables that can be overridden from the
+# command line are documented with a "## Description" line just above the
+# "VAR ?= value" line (a comment on the same line would add spaces to the
+# value). Plain explanations use a single "#".
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); next } \
+		/^[a-zA-Z0-9_.-]+:.*## / { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk '/^## / { desc = substr($$0, 4); next } \
+		/^[A-Z_][A-Z0-9_]* *[?]=/ && desc != "" { n = split($$0, kv, / *[?]= */); def = (n > 1 && kv[2] != "") ? kv[2] : "empty"; \
+			if (def ~ /[$$][(](shell|if) /) def = "computed, see the Makefile"; \
+			if (!found++) printf "\n\033[1mVariables (override with make TARGET VAR=value)\033[0m\n"; \
+			printf "  \033[36m%-16s\033[0m %s (default: %s)\n", kv[1], desc, def } \
+		{ desc = "" }' $(MAKEFILE_LIST)
+	@printf "\nUsage: make \033[36mTARGET\033[0m [VAR=value]\n"
 
 check-deps: ## Check that all required software is installed
 	@../scripts/check-deps.sh
@@ -42,6 +61,8 @@ helm:
 		$(HELM_IMAGE) \
 		$(CMD)
 
+##@ Chart
+
 lint: ## Lint the chart (Helm 4 in Docker)
 	$(MAKE) helm CMD="lint --strict ."
 
@@ -61,6 +82,8 @@ gen-docs: ## Regenerate README.md from README.md.gotmpl and values.yaml
 
 sync-dashboard: ## Copy the Grafana dashboard from ../app/dashboard
 	cp ../app/dashboard/go-sse-dashboard.json dashboards/go-sse-dashboard.json
+
+##@ Current cluster
 
 dry-run: check-helm ## Simulate the install against the current cluster
 	helm upgrade --install $(RELEASE) . \
