@@ -45,7 +45,7 @@ make chart-test      # render the chart and check the image is aeciopires/go-sse
 
 ```bash
 make run             # build + run on :8080 (LOG_LEVEL=debug make run)
-make test            # go test -race with coverage; fails below 90% total
+make test            # go test -race with coverage; fails below 90% total (without -race and with a warning when there is no C compiler: -race needs cgo)
 make lint            # golangci-lint (app/.golangci.yml)
 make fmt / make vet
 make image-build     # docker build aeciopires/go-sse:$(VERSION)

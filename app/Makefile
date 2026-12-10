@@ -82,8 +82,14 @@ vet: ## Run go vet
 lint: ## Run golangci-lint (installed by mise)
 	golangci-lint run ./...
 
-test: ## Run unit tests with race detector and enforce coverage >= COVERAGE_MIN%
-	go test -race -count=1 -covermode=atomic -coverpkg=./... -coverprofile=$(COVERAGE_FILE) ./...
+# The race detector (-race) needs cgo, that is, a C compiler such as gcc or clang.
+# "go env CGO_ENABLED" prints 0 when there is no C compiler: then the tests run
+# without -race and a warning is shown (install gcc to enable it).
+test: ## Run unit tests (race detector when a C compiler is available) and enforce coverage >= COVERAGE_MIN%
+	@if [ "$$(go env CGO_ENABLED)" = "1" ]; then race="-race"; else \
+	  race=""; echo "[WARN] cgo is disabled (no C compiler such as gcc): running the tests without -race"; fi; \
+	echo "go test $$race -count=1 -covermode=atomic -coverpkg=./... -coverprofile=$(COVERAGE_FILE) ./..."; \
+	go test $$race -count=1 -covermode=atomic -coverpkg=./... -coverprofile=$(COVERAGE_FILE) ./...
 	@total=$$(go tool cover -func=$(COVERAGE_FILE) | awk '/^total:/ {sub("%","",$$3); print $$3}'); \
 	echo "Total coverage: $${total}% (minimum: $(COVERAGE_MIN)%)"; \
 	awk -v t="$$total" -v m="$(COVERAGE_MIN)" 'BEGIN { exit (t+0 >= m+0) ? 0 : 1 }' \

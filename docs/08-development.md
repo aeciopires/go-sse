@@ -33,7 +33,7 @@ flowchart LR
 | Command | What it does |
 |---------|--------------|
 | `make run` | build and run locally (`LOG_LEVEL=debug make run`) |
-| `make test` | unit tests with `-race`, coverage report, **fails below 90%** |
+| `make test` | unit tests with `-race` (needs a C compiler such as gcc; without one they run without `-race` and show a warning), coverage report, **fails below 90%** |
 | `make coverage-html` | open the coverage report in the browser |
 | `make lint` | `golangci-lint` (config in `app/.golangci.yml`) |
 | `make fmt` / `make vet` | format / static checks |
