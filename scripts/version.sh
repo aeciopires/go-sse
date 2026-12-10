@@ -73,7 +73,7 @@ doc_versions() {
   local file
   for file in ${DOC_FILES}; do
     grep -noE "${DOC_REGEX}" "${REPO_ROOT}/${file}" \
-      | sed -E "s#^([0-9]+):.*([0-9]+\.[0-9]+\.[0-9]+).*#${file}:\1:\2#" || true
+      | sed -E "s#^([0-9]+):(.*[^0-9.])?([0-9]+\.[0-9]+\.[0-9]+)([^0-9.].*)?\$#${file}:\1:\3#" || true
   done
 }
 
