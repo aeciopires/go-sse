@@ -19,7 +19,7 @@ image:
   # -- Pull policy of Docker image
   pullPolicy: IfNotPresent
   # -- Docker image tag (defaults to the chart appVersion)
-  tag: "2.0.0"
+  tag: "2.0.1"
 
 # -- List of dockerconfig secrets names to use when pulling images
 imagePullSecrets: []

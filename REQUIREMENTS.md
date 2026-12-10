@@ -50,23 +50,23 @@ Pinned in [mise.toml](mise.toml):
 
 | Tool | Version | Used for |
 |------|---------|----------|
-| [Go](https://go.dev) | 1.27.4 | building and testing the app |
-| [Helm](https://helm.sh) | 4.3.2 | deploying the chart (**Helm 3 is not supported**) |
-| [helm-docs](https://github.com/norwoodj/helm-docs) | 1.14.2 | generating `helm-chart/README.md` |
-| [kubectl](https://kubernetes.io/docs/reference/kubectl/) | 1.37.2 | talking to Kubernetes |
-| [Trivy](https://trivy.dev) | 0.76.2 | scanning the Docker image and manifests |
-| [golangci-lint](https://golangci-lint.run) | 2.15.0 | Go linting |
+| [Go](https://go.dev) | 1.27.5 | building and testing the app |
+| [Helm](https://helm.sh) | 4.3.3 | deploying the chart (**Helm 3 is not supported**) |
+| [helm-docs](https://github.com/norwoodj/helm-docs) | 1.15.1 | generating `helm-chart/README.md` |
+| [kubectl](https://kubernetes.io/docs/reference/kubectl/) | 1.37.4 | talking to Kubernetes |
+| [Trivy](https://trivy.dev) | 0.77.0 | scanning the Docker image and manifests |
+| [golangci-lint](https://golangci-lint.run) | 2.16.0 | Go linting |
 
 Container images used by `app/docker-compose.yaml`:
 
 | Image | Version |
 |-------|---------|
-| `golang` (builder) / `alpine` (runtime) | 1.27.4-alpine3.24 / 3.24.4 |
-| `grafana/grafana` | 13.3.1 |
-| `grafana/loki` | 3.7.10 |
-| `grafana/tempo` | 3.1.1 |
+| `golang` (builder) / `alpine` (runtime) | 1.27.5-alpine3.25 / 3.25.0 |
+| `grafana/grafana` | 13.4.0 |
+| `grafana/loki` | 3.7.11 |
+| `grafana/tempo` | 3.1.2 |
 | `prom/prometheus` | v3.16.0 |
-| `otel/opentelemetry-collector-contrib` | 0.165.0 |
+| `otel/opentelemetry-collector-contrib` | 0.166.0 |
 | `jaegertracing/jaeger` | 2.23.0 |
 
 # Docker

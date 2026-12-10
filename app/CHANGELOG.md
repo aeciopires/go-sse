@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-10
+
+### Changed
+- Go 1.27.4 -> 1.27.5, builder image on Alpine 3.25 and runtime image `alpine:3.25.0`.
+- Go modules updated: OpenTelemetry 1.48.0, `otelhttp` 0.73.0, `otlploghttp` 0.24.0, `otelslog` 0.21.1, among others. The `semconv` import moved from v1.43.0 to v1.45.0, the schema used by the OpenTelemetry SDK 1.48.0. The old import makes `resource.Merge` fail with "conflicting Schema URL".
+- Docker Compose stack: Grafana 13.4.0, Loki 3.7.11, Tempo 3.1.2 and OpenTelemetry Collector 0.166.0.
+- Tools: golangci-lint 2.16.0, Helm 4.3.3 (`mise.toml` and the `alpine/helm` image of `helm-chart/Makefile`), helm-docs 1.15.1, kubectl 1.37.4 and Trivy 0.77.0.
+
 ## [2.0.0] - 2026-11-16
 
 ### Added

@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
-ARG GO_VERSION=1.27.4
-ARG ALPINE_VERSION=3.24.4
+ARG GO_VERSION=1.27.5
+ARG ALPINE_VERSION=3.25.0
 
 #---------------------------------- Builder stage
-FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-alpine3.24 AS builder
+FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-alpine3.25 AS builder
 
 WORKDIR /src
 
