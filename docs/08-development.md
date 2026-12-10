@@ -33,7 +33,7 @@ flowchart LR
 | Command | What it does |
 |---------|--------------|
 | `make run` | build and run locally (`LOG_LEVEL=debug make run`) |
-| `make test` | unit tests with `-race`, coverage report, **fails below 90%** |
+| `make test` | unit tests with `-race` (needs a C compiler such as gcc; without one they run without `-race` and show a warning), coverage report, **fails below 90%** |
 | `make coverage-html` | open the coverage report in the browser |
 | `make lint` | `golangci-lint` (config in `app/.golangci.yml`) |
 | `make fmt` / `make vet` | format / static checks |
@@ -82,7 +82,7 @@ cd app
 make image-build scan
 ```
 
-The image is based on Alpine 3.24 with `apk upgrade`, runs as a non-root user and contains a single static binary. You can also scan the chart and Dockerfile for misconfigurations:
+The image is based on Alpine 3.25 with `apk upgrade`, runs as a non-root user and contains a single static binary. You can also scan the chart and Dockerfile for misconfigurations:
 
 ```bash
 trivy config helm-chart/
@@ -91,7 +91,33 @@ trivy config app/Dockerfile
 
 ## Releasing
 
-- **App**: bump `VERSION` in `app/Makefile` (also used as the image tag), the `VERSION` build arg/image tag in `app/docker-compose.yaml`, and add an entry to `app/CHANGELOG.md`.
-- **Chart**: bump `version` (and `appVersion` if needed) in `helm-chart/Chart.yaml`, run `make gen-docs`.
+> **Analogy – the price tag of a shop.** The price is written once, in the system of the shop. The shelf label, the receipt and the website read it from there. Nobody writes the price by hand in each place, so they never disagree.
+
+The app version lives in a single file: [VERSION](../VERSION), in the repository root (plain `X.Y.Z`, without the `v` prefix). Everything else reads it:
+
+```mermaid
+flowchart TD
+    V["VERSION<br/>(X.Y.Z)"] --> M["app/Makefile<br/>binary -ldflags, image tag"]
+    M --> D["app/Dockerfile<br/>label org.opencontainers.image.version"]
+    M --> C["app/docker-compose.yaml<br/>GO_SSE_VERSION (make compose-up)"]
+    V -- "make set-version" --> H["helm-chart/Chart.yaml → appVersion<br/>(values.yaml image.tag stays empty)"]
+    V -- "make set-version" --> DOC["README.md and docs<br/>version in the examples"]
+    V -. "make check-version" .-> CK{"everything<br/>matches?"}
+```
+
+- **App**:
+
+  ```bash
+  make set-version NEW_VERSION=X.Y.Z   # VERSION, Chart.yaml appVersion and the docs
+  # add the "## [X.Y.Z] - YYYY-MM-DD" section to app/CHANGELOG.md
+  make lint chart-lint chart-test      # all of them run make check-version
+  ```
+
+  After the merge, run `make -C app image` to build, push and scan the multi-arch image.
+- **Chart**: the chart has its own `version` in `helm-chart/Chart.yaml`, bumped by hand when the chart changes (it is not the app version). Then run `make -C helm-chart gen-docs`.
+
+`make check-version` fails when `Chart.yaml` `appVersion`, the empty `image.tag`, the CHANGELOG section or the version shown in the docs (`README.md`, `docs/04`, `docs/05`, `docs/06`) disagree with `VERSION`.
+
+Running `docker compose up` directly in `app/` (without `make compose-up`) builds the image tagged `dev`, because Docker Compose cannot read the `VERSION` file.
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the fork/branch/PR workflow.

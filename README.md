@@ -117,7 +117,7 @@ make compose-down       # stop (make compose-down ARGS=-v also removes the data 
 
 ```bash
 cd app
-make image-build        # docker build -t aeciopires/go-sse:2.0.0 .
+make image-build        # docker build -t aeciopires/go-sse:2.0.1 .
 make up                 # docker run + logs
 make down
 ```
@@ -159,6 +159,8 @@ kubectl port-forward svc/go-sse 8080:80 -n go-sse
 See [helm-chart/README.md](helm-chart/README.md) and [docs/06-kubernetes.md](docs/06-kubernetes.md).
 
 # Build image
+
+The image tag comes from the [VERSION](VERSION) file in the repository root, the single source of truth for the app version (binary, image tag, Docker label, Docker Compose and the Helm chart `appVersion`). See [Releasing](docs/08-development.md#releasing).
 
 Build multi-platform images (`linux/amd64`, `linux/arm64`, `linux/arm/v7`, `linux/arm/v6`), push them to Docker Hub and scan with Trivy:
 

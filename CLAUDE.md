@@ -17,7 +17,12 @@ This repo has two independent, versioned parts that are developed and released s
 - `app/` — a Go web application demonstrating the Server-Sent Events (SSE) protocol, with Prometheus metrics, JSON logs, OpenTelemetry traces/logs and a Grafana dashboard.
 - `helm-chart/` — a Helm chart (Helm 4 only) that deploys the `app/` Docker image to Kubernetes.
 
-They share the app name (`go-sse`) but have independent version numbers (app version in `app/Makefile` `VERSION` → injected into the binary with `-X main.version`, image tag in `app/docker-compose.yaml`, `app/CHANGELOG.md`; chart version in `helm-chart/Chart.yaml`). Don't assume a bump to one implies a bump to the other.
+They share the app name (`go-sse`) but have independent version numbers. Don't assume a bump to one implies a bump to the other:
+
+- **App version**: the root `VERSION` file is the **single source of truth** (plain semver, no `v` prefix). Never hardcode it elsewhere. `app/Makefile` reads it (`-X main.version`, image tag, `--build-arg VERSION` for the `org.opencontainers.image.version` label), `make -C app compose-up` exports it as `GO_SSE_VERSION` for `app/docker-compose.yaml` (plain `docker compose` builds the tag `dev`), and `helm-chart/values.yaml` `image.tag` stays empty so the chart deploys `Chart.yaml` `appVersion`.
+- **Chart version**: `version` in `helm-chart/Chart.yaml`, bumped by hand.
+
+`scripts/version.sh` (Bash 3.2/BSD sed compatible, shellcheck-clean): `get`, `set X.Y.Z` (writes `VERSION`, `Chart.yaml` `appVersion` and the version in the examples of `README.md`, `docs/04-observability.md`, `docs/05-configuration.md`, `docs/06-kubernetes.md`) and `check` (fails if `appVersion`, an empty `image.tag`, the `## [X.Y.Z]` CHANGELOG section or those docs disagree with `VERSION`).
 
 Beginner-oriented documentation lives in `docs/` (keep it in sync when behavior changes).
 
@@ -30,13 +35,17 @@ Tool versions are pinned in the root `mise.toml` (Go, Helm 4, helm-docs, kubectl
 ```bash
 make check-deps      # scripts/check-deps.sh
 make install-deps    # scripts/install-deps.sh (apt/xcode + mise + mise install)
+make version         # print the app version (VERSION file)
+make set-version NEW_VERSION=X.Y.Z   # write VERSION + Chart.yaml appVersion + docs
+make check-version   # fail if the chart, CHANGELOG or docs disagree with VERSION (also run by lint, chart-lint, chart-test)
+make chart-test      # render the chart and check the image is aeciopires/go-sse:<VERSION>
 ```
 
 ### App (`cd app`)
 
 ```bash
 make run             # build + run on :8080 (LOG_LEVEL=debug make run)
-make test            # go test -race with coverage; fails below 90% total
+make test            # go test -race with coverage; fails below 90% total (without -race and with a warning when there is no C compiler: -race needs cgo)
 make lint            # golangci-lint (app/.golangci.yml)
 make fmt / make vet
 make image-build     # docker build aeciopires/go-sse:$(VERSION)
@@ -49,12 +58,13 @@ make dashboard       # regenerate dashboard JSON from dashboard/generate.py and 
 
 Run a single test: `go test -race -run TestSSEStream ./internal/server/`.
 
-When changing app behavior, bump `VERSION` in `app/Makefile`, the build arg/image tag in `app/docker-compose.yaml`, and add an entry to `app/CHANGELOG.md` (Keep a Changelog format).
+When releasing a new app version: `make set-version NEW_VERSION=X.Y.Z` (root) and add the `## [X.Y.Z] - YYYY-MM-DD` section to `app/CHANGELOG.md` (Keep a Changelog format); unreleased changes go under `## [Unreleased]`.
 
 ### Helm chart (`cd helm-chart`)
 
 ```bash
-make lint            # helm lint --strict (alpine/helm:4.x in Docker)
+make lint            # check-version + helm lint --strict (alpine/helm:4.x in Docker)
+make test            # check-version + render, checks the image tag against ../VERSION (Docker)
 make template        # render manifests locally (Docker)
 make gen-docs        # regenerate README.md (helm-docs in Docker)
 make sync-dashboard  # copy ../app/dashboard/go-sse-dashboard.json into dashboards/
@@ -63,7 +73,7 @@ make dry-run / install / uninstall   # use local helm; `check-helm` refuses anyt
 
 `helm-chart/README.md` is generated — edit `README.md.gotmpl` and/or the `# --` comments in `values.yaml`, then run `make gen-docs`.
 
-Chart releases follow `CONTRIBUTING.md` (bump `Chart.yaml`, regenerate docs, tag so CI publishes).
+Chart releases follow `CONTRIBUTING.md` (bump `version` in `Chart.yaml`, regenerate docs). There is no CI that publishes the chart: `make package` only builds the `.tgz` in `packages/`.
 
 ## Architecture
 

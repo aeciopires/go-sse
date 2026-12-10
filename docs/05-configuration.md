@@ -39,7 +39,7 @@ LOG_LEVEL=debug SSE_EVENT_INTERVAL=500ms go run .
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 go run .
 
 # Docker
-docker run --rm -p 8080:8080 -e LOG_LEVEL=WARN aeciopires/go-sse:2.0.0
+docker run --rm -p 8080:8080 -e LOG_LEVEL=WARN aeciopires/go-sse:2.0.1
 ```
 
 ## How the version gets into the binary
@@ -47,7 +47,7 @@ docker run --rm -p 8080:8080 -e LOG_LEVEL=WARN aeciopires/go-sse:2.0.0
 `main.version` is set at build time:
 
 ```bash
-go build -ldflags "-X main.version=2.0.0" .
+go build -ldflags "-X main.version=2.0.1" .
 ```
 
 The Makefile and the Dockerfile do this automatically using `VERSION` from [`app/Makefile`](../app/Makefile). It shows up in `/health`, in every log line, in the `sse_build_info` metric and on the web page.

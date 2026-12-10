@@ -86,7 +86,7 @@ Every log line is one JSON object on stdout:
 
 ```json
 {"time":"2026-11-16T17:00:39.244Z","level":"INFO","msg":"sse client connected",
- "service":"go-sse","version":"2.0.0","client_id":"01a1e54d-...","remote_addr":"172.19.0.1:52380",
+ "service":"go-sse","version":"2.0.1","client_id":"01a1e54d-...","remote_addr":"172.19.0.1:52380",
  "trace_id":"92b19d6e7d6414f9775cd34c69aeb84f","span_id":"eb019e7519803cb4"}
 ```
 

@@ -4,8 +4,12 @@
 # Run `make help` to list the targets.
 #---------------------------
 
-# Change the value according to new releases
-VERSION := 2.0.1
+# Single source of truth: the VERSION file in the repository root.
+# To release a new version run "make set-version NEW_VERSION=X.Y.Z" in the root.
+VERSION := $(shell ../scripts/version.sh get)
+ifeq ($(VERSION),)
+$(error Invalid or missing ../VERSION file. See scripts/version.sh)
+endif
 
 APP_NAME        := go-sse
 ## Docker Hub account (or registry namespace) of the image
@@ -78,8 +82,14 @@ vet: ## Run go vet
 lint: ## Run golangci-lint (installed by mise)
 	golangci-lint run ./...
 
-test: ## Run unit tests with race detector and enforce coverage >= COVERAGE_MIN%
-	go test -race -count=1 -covermode=atomic -coverpkg=./... -coverprofile=$(COVERAGE_FILE) ./...
+# The race detector (-race) needs cgo, that is, a C compiler such as gcc or clang.
+# "go env CGO_ENABLED" prints 0 when there is no C compiler: then the tests run
+# without -race and a warning is shown (install gcc to enable it).
+test: ## Run unit tests (race detector when a C compiler is available) and enforce coverage >= COVERAGE_MIN%
+	@if [ "$$(go env CGO_ENABLED)" = "1" ]; then race="-race"; else \
+	  race=""; echo "[WARN] cgo is disabled (no C compiler such as gcc): running the tests without -race"; fi; \
+	echo "go test $$race -count=1 -covermode=atomic -coverpkg=./... -coverprofile=$(COVERAGE_FILE) ./..."; \
+	go test $$race -count=1 -covermode=atomic -coverpkg=./... -coverprofile=$(COVERAGE_FILE) ./...
 	@total=$$(go tool cover -func=$(COVERAGE_FILE) | awk '/^total:/ {sub("%","",$$3); print $$3}'); \
 	echo "Total coverage: $${total}% (minimum: $(COVERAGE_MIN)%)"; \
 	awk -v t="$$total" -v m="$(COVERAGE_MIN)" 'BEGIN { exit (t+0 >= m+0) ? 0 : 1 }' \
@@ -143,14 +153,15 @@ recreate: ## Recreate the single container
 
 ##@ Observability stack
 
+# docker-compose.yaml reads the version from GO_SSE_VERSION.
 compose-up: ## Start go-sse + Prometheus, Loki, Tempo, Jaeger, OTel Collector, Grafana
-	$(COMPOSE) up -d --build
+	GO_SSE_VERSION=$(VERSION) $(COMPOSE) up -d --build
 
 compose-down: ## Stop the observability stack (add -v to remove data: make compose-down ARGS=-v)
-	$(COMPOSE) down $(ARGS)
+	GO_SSE_VERSION=$(VERSION) $(COMPOSE) down $(ARGS)
 
 compose-logs: ## Follow logs of the go-sse service
-	$(COMPOSE) logs -f go-sse
+	GO_SSE_VERSION=$(VERSION) $(COMPOSE) logs -f go-sse
 
 dashboard: ## Regenerate dashboard/go-sse-dashboard.json and copy it to the Helm chart
 	python3 dashboard/generate.py

@@ -14,7 +14,7 @@ Kubernetes is like a **hospital nurse** checking on patients (pods):
 
 ```bash
 $ curl -s localhost:8080/health
-{"status":"ok","service":"go-sse","version":"2.0.0","uptime_seconds":29.782,"active_connections":1}
+{"status":"ok","service":"go-sse","version":"2.0.1","uptime_seconds":29.782,"active_connections":1}
 $ curl -s localhost:8080/livez
 {"status":"ok"}
 $ curl -s localhost:8080/readyz

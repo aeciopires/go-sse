@@ -18,8 +18,8 @@ image:
   repository: aeciopires/go-sse
   # -- Pull policy of Docker image
   pullPolicy: IfNotPresent
-  # -- Docker image tag (defaults to the chart appVersion)
-  tag: "2.0.1"
+  # -- Docker image tag. Leave empty to use the chart appVersion (written from the VERSION file of the repository root)
+  tag: ""
 
 # -- List of dockerconfig secrets names to use when pulling images
 imagePullSecrets: []

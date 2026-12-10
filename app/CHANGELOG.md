@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- The app version now lives only in the `VERSION` file of the repository root. `app/Makefile` reads it (binary and image tag), `make compose-up` passes it to Docker Compose (`GO_SSE_VERSION`) and the Helm chart uses `appVersion` (`image.tag` is now empty). No new image: the app itself did not change.
+- New `scripts/version.sh` and the targets `make version`, `make set-version NEW_VERSION=X.Y.Z`, `make check-version` and `make chart-test`. `make lint` and `make chart-lint` fail if the chart, the CHANGELOG or the docs disagree with `VERSION`.
+- The examples of the docs now show version 2.0.1 (they still showed 2.0.0).
+
 ## [2.0.1] - 2026-12-10
 
 ### Changed

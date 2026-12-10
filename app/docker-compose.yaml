@@ -29,8 +29,10 @@ services:
     build:
       context: .
       args:
-        VERSION: 2.0.1
-    image: aeciopires/go-sse:2.0.1
+        # "make compose-up" sets GO_SSE_VERSION from the VERSION file in the repository root.
+        # Running "docker compose" directly builds the image tagged "dev".
+        VERSION: ${GO_SSE_VERSION:-dev}
+    image: aeciopires/go-sse:${GO_SSE_VERSION:-dev}
     ports:
       - "8080:8080"
     environment:
