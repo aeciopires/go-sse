@@ -13,7 +13,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 .DEFAULT_GOAL := help
 
-.PHONY: help check-deps install-deps check-helm helm lint template dry-run install uninstall package gen-docs sync-dashboard
+.PHONY: help check-deps install-deps check-helm check-version test helm lint template dry-run install uninstall package gen-docs sync-dashboard
 
 ##@ General
 
@@ -63,8 +63,20 @@ helm:
 
 ##@ Chart
 
-lint: ## Lint the chart (Helm 4 in Docker)
+lint: check-version ## Lint the chart (Helm 4 in Docker) and check appVersion against ../VERSION
 	$(MAKE) helm CMD="lint --strict ."
+
+check-version: ## Check that appVersion matches ../VERSION and image.tag is empty
+	@../scripts/version.sh check
+
+# The rendered image must be "<repository>:<VERSION>" (image.tag defaults to appVersion).
+test: check-version ## Render the chart (Helm 4 in Docker) and check the image tag against ../VERSION
+	@version="$$(../scripts/version.sh get)"; \
+	image="$$($(MAKE) --no-print-directory helm CMD="template $(RELEASE) . --namespace $(NAMESPACE)" | awk '$$1 == "image:" { gsub(/"/, "", $$2); print $$2; exit }')"; \
+	if [ "$$image" != "aeciopires/go-sse:$$version" ]; then \
+	  echo "[ERROR] rendered image is '$$image', expected 'aeciopires/go-sse:$$version'"; exit 1; \
+	fi; \
+	echo "[OK] rendered image: $$image"
 
 template: ## Render the manifests locally (Helm 4 in Docker)
 	$(MAKE) helm CMD="template $(RELEASE) . --namespace $(NAMESPACE)"

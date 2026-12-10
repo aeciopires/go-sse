@@ -6,7 +6,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help check-deps install-deps test lint scan chart-lint
+.PHONY: help check-deps install-deps version set-version check-version test lint scan chart-lint chart-test
 
 ##@ General
 
@@ -35,12 +35,27 @@ check-deps: ## Check that all required software is installed (Ubuntu 22.04/24.04
 install-deps: ## Install required software with apt/xcode + mise (Docker is installed separately)
 	@./scripts/install-deps.sh
 
+##@ Version (single source of truth: the VERSION file)
+
+version: ## Print the app version (VERSION file)
+	@./scripts/version.sh get
+
+## New app version for set-version (X.Y.Z, without the "v" prefix)
+NEW_VERSION ?=
+
+set-version: ## Write NEW_VERSION in VERSION and update the chart appVersion and the docs
+	@test -n "$(NEW_VERSION)" || { echo "[ERROR] Usage: make set-version NEW_VERSION=X.Y.Z"; exit 1; }
+	@./scripts/version.sh set $(NEW_VERSION)
+
+check-version: ## Check that the chart, CHANGELOG and docs match the VERSION file
+	@./scripts/version.sh check
+
 ##@ Shortcuts (app/ and helm-chart/)
 
 test: ## Run the Go unit tests with coverage threshold
 	$(MAKE) -C app test
 
-lint: ## Run golangci-lint on the Go code
+lint: check-version ## Check the version and run golangci-lint on the Go code
 	$(MAKE) -C app lint
 
 scan: ## Build the Docker image and scan it with Trivy
@@ -48,3 +63,6 @@ scan: ## Build the Docker image and scan it with Trivy
 
 chart-lint: ## Lint the Helm chart with Helm 4
 	$(MAKE) -C helm-chart lint
+
+chart-test: ## Render the Helm chart and check the image tag against VERSION
+	$(MAKE) -C helm-chart test

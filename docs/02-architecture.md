@@ -20,8 +20,9 @@ go-sse is organized like a small **restaurant**:
 ```text
 go-sse/
 ├── Makefile, mise.toml, scripts/   # developer machine setup (check-deps / install-deps)
+├── VERSION                         # the app version (single source of truth, scripts/version.sh)
 ├── docs/                           # you are here
-├── app/                            # the Go application (versioned in app/Makefile + CHANGELOG)
+├── app/                            # the Go application (version in ../VERSION + CHANGELOG)
 │   ├── main.go                     # tiny: wires signals and calls app.Run
 │   ├── internal/
 │   │   ├── app/        # startup + shutdown orchestration, -healthcheck flag

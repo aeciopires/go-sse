@@ -49,7 +49,7 @@ make -C helm-chart lint gen-docs   # when the chart changes
 ```
 
 - Go code must follow the [Modern Go Guidelines](https://github.com/JetBrains/go-modern-guidelines) for the Go version in [app/go.mod](app/go.mod). See [docs/08-development.md](docs/08-development.md).
-- App changes: bump `VERSION` in [app/Makefile](app/Makefile) and the image tag in [app/docker-compose.yaml](app/docker-compose.yaml), and update [app/CHANGELOG.md](app/CHANGELOG.md). See the section [Build image](README.md#build-image).
+- App releases: run `make set-version NEW_VERSION=X.Y.Z` in the root. It writes the [VERSION](VERSION) file (the single source of truth) and updates `appVersion` in [helm-chart/Chart.yaml](helm-chart/Chart.yaml) and the version shown in the docs. The binary, the image tag, the Docker label and [app/docker-compose.yaml](app/docker-compose.yaml) read it from `VERSION`. Then add the `## [X.Y.Z]` section to [app/CHANGELOG.md](app/CHANGELOG.md). `make check-version` (also run by `make lint`, `make chart-lint` and `make chart-test`) fails if any of these files is out of sync. See [docs/08-development.md](docs/08-development.md#releasing). See the section [Build image](README.md#build-image).
 - Chart changes: bump `version` in [helm-chart/Chart.yaml](helm-chart/Chart.yaml) and run `make -C helm-chart gen-docs`.
 - Commit the changes to the branch.
 - Push files to repository remote with command:

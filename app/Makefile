@@ -4,8 +4,12 @@
 # Run `make help` to list the targets.
 #---------------------------
 
-# Change the value according to new releases
-VERSION := 2.0.1
+# Single source of truth: the VERSION file in the repository root.
+# To release a new version run "make set-version NEW_VERSION=X.Y.Z" in the root.
+VERSION := $(shell ../scripts/version.sh get)
+ifeq ($(VERSION),)
+$(error Invalid or missing ../VERSION file. See scripts/version.sh)
+endif
 
 APP_NAME        := go-sse
 ## Docker Hub account (or registry namespace) of the image
@@ -143,14 +147,15 @@ recreate: ## Recreate the single container
 
 ##@ Observability stack
 
+# docker-compose.yaml reads the version from GO_SSE_VERSION.
 compose-up: ## Start go-sse + Prometheus, Loki, Tempo, Jaeger, OTel Collector, Grafana
-	$(COMPOSE) up -d --build
+	GO_SSE_VERSION=$(VERSION) $(COMPOSE) up -d --build
 
 compose-down: ## Stop the observability stack (add -v to remove data: make compose-down ARGS=-v)
-	$(COMPOSE) down $(ARGS)
+	GO_SSE_VERSION=$(VERSION) $(COMPOSE) down $(ARGS)
 
 compose-logs: ## Follow logs of the go-sse service
-	$(COMPOSE) logs -f go-sse
+	GO_SSE_VERSION=$(VERSION) $(COMPOSE) logs -f go-sse
 
 dashboard: ## Regenerate dashboard/go-sse-dashboard.json and copy it to the Helm chart
 	python3 dashboard/generate.py
