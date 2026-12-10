@@ -5,7 +5,7 @@
 #---------------------------
 
 # Change the value according to new releases
-VERSION := 2.0.0
+VERSION := 2.0.1
 
 APP_NAME        := go-sse
 ## Docker Hub account (or registry namespace) of the image

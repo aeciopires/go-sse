@@ -1,6 +1,6 @@
 # go-sse
 
-![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)  ![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-informational?style=flat-square)
+![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)  ![Version: 2.0.1](https://img.shields.io/badge/Version-2.0.1-informational?style=flat-square)
 
 Helm chart for deploying go-sse Server-Sent Events application (requires Helm 4)
 
@@ -85,7 +85,7 @@ Change the values according to the need of the environment in ``go-sse/values.ya
 | grafanaDashboard.namespace | string | `""` | Namespace of the ConfigMap (defaults to the release namespace) |
 | image.pullPolicy | string | `"IfNotPresent"` | Pull policy of Docker image |
 | image.repository | string | `"aeciopires/go-sse"` | Docker image name |
-| image.tag | string | `"2.0.0"` | Docker image tag (defaults to the chart appVersion) |
+| image.tag | string | `"2.0.1"` | Docker image tag (defaults to the chart appVersion) |
 | imagePullSecrets | list | `[]` | List of dockerconfig secrets names to use when pulling images |
 | ingress.annotations | string | `nil` | Ingress annotations |
 | ingress.certManagerIssueEmail | string | `"CHANGE_HERE"` | Email for Cert Manager Issue |
