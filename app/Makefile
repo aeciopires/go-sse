@@ -14,7 +14,7 @@ IMAGE           := $(DOCKER_REPO)/$(APP_NAME)
 BIN_FILE        := bin/$(APP_NAME)
 COVERAGE_FILE   := coverage.out
 COVERAGE_MIN    := 90
-TRIVY_VERSION   := 0.76.2
+TRIVY_VERSION   := 0.77.0
 ## Severities that make scan fail
 TRIVY_SEVERITY  ?= HIGH,CRITICAL
 LDFLAGS         := -s -w -X main.version=$(VERSION)

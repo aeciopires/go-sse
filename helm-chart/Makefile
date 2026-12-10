@@ -1,9 +1,9 @@
 # go-sse Helm chart Makefile (requires Helm 4).
 # Works with GNU Make 3.81+ (macOS default). Run `make help` to list the targets.
 
-HELM_VERSION    := 4.3.2
+HELM_VERSION    := 4.3.3
 HELM_IMAGE      := alpine/helm:$(HELM_VERSION)
-HELM_DOCS_IMAGE := jnorwood/helm-docs:v1.14.2
+HELM_DOCS_IMAGE := jnorwood/helm-docs:v1.15.1
 ## Release name used by template, dry-run, install and uninstall
 RELEASE         ?= go-sse
 ## Namespace used by template, dry-run, install and uninstall

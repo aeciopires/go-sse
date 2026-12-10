@@ -42,12 +42,12 @@ make compose-up            # = docker compose up -d --build
 | Service | URL | Image |
 |---------|-----|-------|
 | go-sse | http://localhost:8080 | built locally |
-| Grafana | http://localhost:3000 (admin/admin) | `grafana/grafana:13.3.1` |
+| Grafana | http://localhost:3000 (admin/admin) | `grafana/grafana:13.4.0` |
 | Prometheus | http://localhost:9090 | `prom/prometheus:v3.16.0` |
 | Jaeger UI | http://localhost:16686 | `jaegertracing/jaeger:2.23.0` |
-| Tempo API | http://localhost:3200 | `grafana/tempo:3.1.1` |
-| Loki API | http://localhost:3100 | `grafana/loki:3.7.10` |
-| OTel Collector | :4317 (gRPC), :4318 (HTTP) | `otel/opentelemetry-collector-contrib:0.165.0` |
+| Tempo API | http://localhost:3200 | `grafana/tempo:3.1.2` |
+| Loki API | http://localhost:3100 | `grafana/loki:3.7.11` |
+| OTel Collector | :4317 (gRPC), :4318 (HTTP) | `otel/opentelemetry-collector-contrib:0.166.0` |
 
 All Grafana data sources and the **go-sse** dashboard are provisioned automatically (folder *go-sse*).
 
